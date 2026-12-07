@@ -18,21 +18,22 @@ export type Database = {
         Row: {
           cart_id: string | null
           checkout_url: string | null
-          items: Json
+          items: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cart_id?: string | null
           checkout_url?: string | null
-          items?: Json
+          items?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
           cart_id?: string | null
           checkout_url?: string | null
-          items?: Json
+          items?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -41,36 +42,38 @@ export type Database = {
       site_events: {
         Row: {
           at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
           at?: string
-          data: Json
+          data: NonNullable<Json>
           id: string
         }
         Update: {
           at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
         }
         Relationships: []
       }
       store_state: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           revision: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           revision?: number
           updated_at?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           revision?: number
           updated_at?: string
@@ -83,6 +86,7 @@ export type Database = {
           requests: number
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           requests: number
@@ -101,6 +105,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -118,7 +123,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_telemetry_slot: { Args: never; Returns: boolean }
+      claim_telemetry_slot: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
