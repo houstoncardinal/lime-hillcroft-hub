@@ -32,6 +32,7 @@ import { LEASE_GALLERY, LEASE_PHOTOS } from "@/components/lease/photos";
 import type { ProductPhoto } from "@/components/products/devices";
 import { LATEST_DEVICES } from "@/components/products/inventory";
 import { photoSrcSet } from "@/components/products/photo-src";
+import { AcimaPaymentFinePrint } from "@/components/site/leasing-portals";
 import type { Lang } from "@/components/site/seo";
 import { cn } from "@/lib/utils";
 
@@ -265,6 +266,7 @@ export function LeaseSection({ lang, className }: { lang: Lang; className?: stri
           </li>
         ))}
       </ul>
+      <AcimaPaymentFinePrint lang={lang} className="mt-5 text-muted-foreground" />
     </section>
   );
 }
@@ -355,6 +357,7 @@ export function PaymentSummary({
             <LeaseMoney usd={option.lease} />
           </span>
         </p>
+        <AcimaPaymentFinePrint lang={lang} className="mt-3 text-muted-foreground" />
       </div>
       {children && <div className="border-t bg-secondary/50 p-4 sm:p-5">{children}</div>}
     </div>
@@ -403,6 +406,7 @@ export function LeaseGrid({
           </li>
         ))}
       </ul>
+      <AcimaPaymentFinePrint lang={lang} className="mt-5 text-muted-foreground" />
     </section>
   );
 }

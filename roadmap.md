@@ -42,3 +42,5 @@
 - [x] Add second admin super user (ticwirelesstx@gmail.com) to /admin login
 - [x] Add customer authentication (sign up / sign in) — email+password at /auth, cart saved to account across devices
 - [x] Show the pay-in-4 installment estimate on every shelf device card ("or 4 payments of $X with Shop Pay Installments", amount in Shop Pay purple); verified on 15 cards at 393px and 1280px, 121 tests pass
+- [x] Progressive Leasing review item 1: label every lease payment estimate on phones and devices as Acima's, with Acima's disclaimer
+- [ ] Progressive Leasing review item 2: update Progressive's disclosure to the page-3 wording — blocked until the client sends page 3 of the PowerPoint

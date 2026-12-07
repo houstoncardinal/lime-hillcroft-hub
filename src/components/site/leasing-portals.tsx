@@ -6,6 +6,7 @@ import {
   INITIAL_PAYMENT_NOTE,
   LEASING_INITIAL_PAYMENT_PARTNER,
   LEASING_INITIAL_PAYMENT_USD,
+  PAYMENT_ESTIMATE_NOTE,
 } from "@/components/site/leasing-offer";
 import { ALTERNATES } from "@/components/site/seo";
 import {
@@ -139,6 +140,20 @@ export function AcimaInitialPaymentFinePrint({
       </strong>{" "}
       {INITIAL_PAYMENT_NOTE[lang].rest} <strong className="font-semibold">{acima.name}:</strong>{" "}
       {acima.disclaimer[lang]}
+    </p>
+  );
+}
+
+/**
+ * Lease payment estimates are Acima's: this note plus Acima's own disclaimer, shown in full under
+ * every group of payment amounts (cards, device pages, catalog).
+ */
+export function AcimaPaymentFinePrint({ lang, className }: { lang: Lang; className?: string }) {
+  const acima = PORTALS.find((p) => p.name === LEASING_INITIAL_PAYMENT_PARTNER)!;
+  return (
+    <p data-acima-payments className={cn("text-[11px] leading-snug", className)}>
+      <strong className="font-semibold">{linkAcima(PAYMENT_ESTIMATE_NOTE[lang], "pay")}</strong>{" "}
+      <strong className="font-semibold">{acima.name}:</strong> {acima.disclaimer[lang]}
     </p>
   );
 }

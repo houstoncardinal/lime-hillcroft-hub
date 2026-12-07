@@ -43,7 +43,7 @@ import {
 } from "@/components/lease/lease-ui";
 import { DIRECTIONS, TEL } from "@/components/site/business";
 import { SiteFooter, SiteHeader } from "@/components/site/chrome";
-import { IN_HOUSE, PORTALS, PortalButton } from "@/components/site/leasing-portals";
+import { AcimaPaymentFinePrint, IN_HOUSE, PORTALS, PortalButton } from "@/components/site/leasing-portals";
 import { ALTERNATES, type Lang } from "@/components/site/seo";
 import { cn } from "@/lib/utils";
 
@@ -150,6 +150,7 @@ export function LeaseHubPage({ lang }: { lang: Lang }) {
               tone="dark"
             />
             <p className="mt-2 text-xs leading-relaxed text-white/60">{t.freqNote}</p>
+            <AcimaPaymentFinePrint lang={lang} className="mt-2 text-white/70" />
           </div>
         </div>
       </section>
@@ -172,7 +173,10 @@ export function LeaseHubPage({ lang }: { lang: Lang }) {
             </ul>
           </section>
         ))}
-        <p className="text-sm text-muted-foreground">{t.updated(LEASE_PRICES_UPDATED)}</p>
+        <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">{t.updated(LEASE_PRICES_UPDATED)}</p>
+          <AcimaPaymentFinePrint lang={lang} className="text-xs leading-relaxed text-muted-foreground" />
+        </div>
       </div>
 
       <Steps lang={lang} />
@@ -313,7 +317,8 @@ export function LeaseDevicePage({ device, lang }: { device: LeaseDevice; lang: L
             <span className="font-semibold text-primary">
               <LeaseMoney usd={payment(from.option, frequency)} />
               {t.per[frequency]}
-            </span>
+            </span>{" "}
+            <span className="text-sm">{t.estWith}</span>
           </p>
 
           {/* 1. How often */}
@@ -464,6 +469,7 @@ export function LeaseDevicePage({ device, lang }: { device: LeaseDevice; lang: L
                     </th>
                     <th className="px-3 py-2.5 text-right font-semibold sm:px-4">
                       {t.freq[frequency]}
+                      <span className="block normal-case tracking-normal">{t.estWith}</span>
                     </th>
                   </tr>
                 </thead>

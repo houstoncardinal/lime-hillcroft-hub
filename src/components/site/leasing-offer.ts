@@ -10,6 +10,16 @@ export const ACIMA_URL =
   "https://apply.acima.com/auth/v2/otp-start?app_id=lo&utm_source=web&utm_medium=merchant&location_guid=loca-620e6e7f-a8d0-4d60-8e39-4519408e72bb&lang=en";
 
 /**
+ * Leasing partner's rule (Progressive Leasing review, 2026-12): every advertised lease payment
+ * amount names the company providing it. The estimates are Acima's, so each one is labeled
+ * "with Acima" and carries this note, with Acima's own disclaimer where there is room.
+ */
+export const PAYMENT_ESTIMATE_NOTE = {
+  en: `*Estimated payments are with ${LEASING_INITIAL_PAYMENT_PARTNER}, one of our leasing providers. Terms and conditions apply.`,
+  es: `*Los pagos aproximados son con ${LEASING_INITIAL_PAYMENT_PARTNER}, uno de nuestros proveedores de arrendamiento. Aplican términos y condiciones.`,
+} as const;
+
+/**
  * The footnote for "as low as $49 initial payment*": a bold lead naming Acima and the terms, then
  * the details; shown with Acima's own disclaimer wherever the amount is advertised.
  */

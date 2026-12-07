@@ -86,9 +86,9 @@ export function LeaseBanner({ lang }: { lang: Lang }) {
               <span className="block truncate font-display text-sm font-bold sm:text-base">
                 {device.name}
               </span>
-              <span className="block truncate text-xs font-semibold sm:text-sm">
+              <span className="block text-xs font-semibold leading-snug sm:text-sm">
                 {t.fromWord} <LeaseMoney usd={from.weekly} /> {t.freqWord.weekly}
-                <span className="font-normal opacity-75"> · {lang === "en" ? "est." : "aprox."}</span>
+                <span className="font-normal opacity-80"> · {t.estWith}</span>
               </span>
             </span>
           </Link>
