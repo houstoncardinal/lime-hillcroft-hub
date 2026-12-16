@@ -53,7 +53,6 @@ import { GuideCard } from "@/components/guides/guide-page";
 import { servicePath } from "@/components/services/paths";
 import { HOME_COPY } from "@/components/pages/home-copy";
 import { Button } from "@/components/ui/button";
-import type { Catalog } from "@/shop/types";
 import {
   ADDRESS,
   CITY,
@@ -112,7 +111,6 @@ const ACCESSORY_PHOTOS = [
   { src: otterbox, sm: otterboxSm, w: 1500, h: 2000, span: "" },
 ];
 
-// `catalog` is still passed by the route (the online shop teaser that used it was removed).
 type LeaseCardCopy = {
   leaseFrom: string;
   leaseUnit: string;
@@ -163,7 +161,7 @@ function LeaseFinePrint({ t, className }: { t: LeaseCardCopy; className?: string
   );
 }
 
-export function HomePage({ lang }: { lang: Lang; catalog: Catalog }) {
+export function HomePage({ lang }: { lang: Lang }) {
   const t = HOME_COPY[lang];
   return (
     <main className="overflow-x-hidden">

@@ -200,6 +200,29 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async (): Pr
 });
 
 /**
+ * What a product card needs: no description or specs, the first photo, no per-variant photos.
+ * List pages ship every product in the page, so full products made them several times heavier.
+ */
+export function toCard(product: ShopProduct): ShopProduct {
+  const { details: _details, ...rest } = product;
+  return {
+    ...rest,
+    description: "",
+    features: [],
+    images: product.images.slice(0, 1),
+    variants: product.variants.map((v) => ({ ...v, image: null })),
+  };
+}
+
+/** The catalog as product cards, for /shop and /es/tienda. */
+export const getShopCatalog = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Catalog> => {
+    const catalog = await getCatalog();
+    return { source: catalog.source, products: catalog.products.map(toCard) };
+  },
+);
+
+/**
  * Handles of every product the store sells right now. Pages that link to products from a fixed
  * list (the lease-to-own "Pay in 4 with Affirm" buttons) check against it, so they never link to
  * a product page that doesn't exist. Empty when Shopify can't be reached.

@@ -31,6 +31,19 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
+const SHOPIFY_WIDTHS = [160, 320, 480, 640, 960, 1200];
+
+/** Shopify's image CDN resizes on request (`width`), so phones download a small copy. */
+export function shopifyImageUrl(url: string, width: number) {
+  if (!/^https:\/\/cdn\.shopify\.com\//.test(url)) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}width=${width}`;
+}
+
+function shopifySrcSet(url: string) {
+  if (!/^https:\/\/cdn\.shopify\.com\//.test(url)) return undefined;
+  return SHOPIFY_WIDTHS.map((w) => `${shopifyImageUrl(url, w)} ${w}w`).join(", ");
+}
+
 /** Product photo on a soft tile, so shelf photos of different shapes line up in a grid. */
 export function ProductTile({
   image,
@@ -53,7 +66,8 @@ export function ProductTile({
       {image && (
         <div className="absolute inset-0 flex items-center justify-center p-[9%]">
           <img
-            src={image.url}
+            src={shopifyImageUrl(image.url, 640)}
+            srcSet={shopifySrcSet(image.url)}
             alt={image.alt}
             sizes={sizes}
             loading={priority ? "eager" : "lazy"}

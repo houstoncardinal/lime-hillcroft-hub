@@ -4,7 +4,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { SHOP_ENABLED } from "@/components/site/features";
 import { productHead } from "@/shop/heads";
 import { ProductPage } from "@/shop/product-page";
-import { getCatalog } from "@/shop/storefront";
+import { getCatalog, toCard } from "@/shop/storefront";
 
 export const Route = createFileRoute("/es/tienda/$handle")({
   // Shop is temporarily switched off (src/components/site/features.ts).
@@ -19,7 +19,8 @@ export const Route = createFileRoute("/es/tienda/$handle")({
       .filter((p) => p.handle !== product.handle && p.category === product.category)
       .concat(catalog.products.filter((p) => p.featured && p.handle !== product.handle))
       .filter((p, i, all) => all.findIndex((x) => x.id === p.id) === i)
-      .slice(0, 4);
+      .slice(0, 4)
+      .map(toCard);
     return { product, related, source: catalog.source };
   },
   head: ({ loaderData }) => productHead("es", loaderData?.product, loaderData?.source),

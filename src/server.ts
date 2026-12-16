@@ -89,8 +89,22 @@ function withEdgeCache(request: Request, response: Response): Response {
   });
 }
 
+// Netlify serves existing build files itself, so a request for /assets/* that reaches this function
+// is a file from an older deploy (a page loaded before the latest deploy). Answer at once with a
+// small 404 instead of rendering a whole HTML page; the browser then reloads to the new version
+// (src/lib/stale-deploy.ts).
+function missingBuildFile(request: Request): Response | undefined {
+  if (!new URL(request.url).pathname.startsWith("/assets/")) return undefined;
+  return new Response("Not found", {
+    status: 404,
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const missing = missingBuildFile(request);
+    if (missing) return missing;
     const redirect = trailingSlashRedirect(request);
     if (redirect) return redirect;
     try {

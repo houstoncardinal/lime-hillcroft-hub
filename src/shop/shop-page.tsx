@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { MoneyText } from "@/components/intl/money";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   CalendarClock,
@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 type Sort = "featured" | "price-asc" | "price-desc" | "name";
 const minPrice = (p: Catalog["products"][number]) => Math.min(...p.variants.map((v) => v.price));
 const TRUST_ICONS = [Store, Sparkles, Phone];
+const PAGE_SIZE = 24;
 
 export function ShopPage({ lang, catalog }: { lang: Lang; catalog: Catalog }) {
   const t = SHOP_COPY[lang];
@@ -33,6 +34,9 @@ export function ShopPage({ lang, catalog }: { lang: Lang; catalog: Catalog }) {
   const [category, setCategory] = useState<ShopCategory | "all">("all");
   const [brand, setBrand] = useState<string>("all");
   const [sort, setSort] = useState<Sort>("featured");
+  // Phones render a long grid slowly: show one page of products, then more on request.
+  const [shown, setShown] = useState(PAGE_SIZE);
+  useEffect(() => setShown(PAGE_SIZE), [query, category, brand, sort]);
 
   const available = SHOP_CATEGORIES.filter((c) => catalog.products.some((p) => p.category === c));
   // How many products sit in each category, shown on the chips so browsing is predictable.
@@ -243,9 +247,22 @@ export function ShopPage({ lang, catalog }: { lang: Lang; catalog: Catalog }) {
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((p, i) => (
+            {products.slice(0, shown).map((p, i) => (
               <ProductCard key={p.id} product={p} lang={lang} priority={i < 4} />
             ))}
+          </div>
+        )}
+        {products.length > shown && (
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShown((n) => n + PAGE_SIZE)}
+              className="cursor-pointer rounded-full border bg-card px-6 py-3 text-sm font-semibold transition hover:border-primary/50 hover:text-primary"
+            >
+              {lang === "en"
+                ? `Show more products (${products.length - shown} more)`
+                : `Ver más productos (${products.length - shown} más)`}
+            </button>
           </div>
         )}
       </section>

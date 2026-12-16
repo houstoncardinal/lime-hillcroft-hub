@@ -15,6 +15,9 @@ import appCss from "../styles.css?url";
 import manropeLatin from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
 import sairaLatin from "@fontsource-variable/saira/files/saira-latin-wght-normal.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { installStaleDeployRecovery, isStaleDeployError, reloadForNewDeploy } from "../lib/stale-deploy";
+
+installStaleDeployRecovery();
 import { isRequestConnectionError } from "@/lib/request-errors";
 import { Button } from "@/components/ui/button";
 import { conversionFor, track } from "@/admin/tracker";
@@ -52,6 +55,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const es = useRouterState({ select: (s) => /^\/es(\/|$)/.test(s.location.pathname) });
   useEffect(() => {
+    // A page from before the latest deploy asked for a file that no longer exists: load the new version.
+    if (isStaleDeployError(error) && reloadForNewDeploy()) return;
     if (!connectionError) reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error, connectionError]);
 

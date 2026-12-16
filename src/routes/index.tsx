@@ -2,14 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { homeHead } from "@/components/pages/heads";
 import { HomePage } from "@/components/pages/home-page";
-import { getCatalog } from "@/shop/storefront";
 
 export const Route = createFileRoute("/")({
-  loader: () => getCatalog(),
   head: () => homeHead("en"),
   component: Home,
 });
 
 function Home() {
-  return <HomePage lang="en" catalog={Route.useLoaderData()} />;
+  return <HomePage lang="en" />;
 }
