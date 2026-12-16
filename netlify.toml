@@ -22,16 +22,6 @@
   status = 301
   force = true
 
-# Lovable-hosted assets (src/assets/**/*.asset.json → /__l5e/…, e.g. the carrier logos) are only
-# served by Lovable's hosting. Proxy them from the Lovable-hosted live site, as vite.config.ts does
-# in local dev. If the www domain is ever moved to Netlify, point this at the project's
-# *.lovable.app address instead, or it would proxy to itself.
-[[redirects]]
-  from = "/__l5e/*"
-  to = "https://www.ticwirelesstx.com/__l5e/:splat"
-  status = 200
-  force = true
-
 # Browser caching for store photos and share images. Their file names are not content-hashed, so
 # they get one day (not "immutable"); the hashed /assets/* files keep Vite's long cache.
 # Server-rendered HTML gets its edge-cache header in src/server.ts (these rules only reach static files).

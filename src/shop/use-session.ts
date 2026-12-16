@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, supabaseConfigured } from "@/integrations/supabase/client";
 
 export type SessionState = {
   /** False until the first session check finishes, so the header never flashes the wrong state. */
@@ -12,10 +12,19 @@ export type SessionState = {
 export function useSession(): SessionState {
   const [state, setState] = useState<SessionState>({ ready: false, email: null });
   useEffect(() => {
+    if (!supabaseConfigured) {
+      setState({ ready: true, email: null });
+      return;
+    }
     let alive = true;
-    void supabase.auth.getUser().then(({ data }) => {
-      if (alive) setState({ ready: true, email: data.user?.email ?? null });
-    });
+    void supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        if (alive) setState({ ready: true, email: data.user?.email ?? null });
+      })
+      .catch(() => {
+        if (alive) setState({ ready: true, email: null });
+      });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       setState({ ready: true, email: session?.user?.email ?? null });

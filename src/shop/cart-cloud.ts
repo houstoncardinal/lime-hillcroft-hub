@@ -46,10 +46,15 @@ export function wireCartCloudSync() {
     }
   };
 
-  void supabase.auth.getSession().then(({ data }) => {
-    signedIn = !!data.session;
-    if (signedIn) void adopt();
-  });
+  void supabase.auth
+    .getSession()
+    .then(({ data }) => {
+      signedIn = !!data.session;
+      if (signedIn) void adopt();
+    })
+    .catch(() => {
+      /* Supabase unreachable: shopping continues with the local + Shopify cart. */
+    });
 
   supabase.auth.onAuthStateChange((event) => {
     if (event === "SIGNED_IN") {

@@ -81,6 +81,30 @@ it is not the active storage model. The applied schema is managed under `drizzle
 Camera configurations are shared; browser-specific camera device IDs still only work on the device
 that supplied them. Use view-only camera addresses, never embedded private passwords.
 
+### Setting up a new Supabase project
+
+1. Create the project, then run `supabase/new-project-setup.sql` once in its SQL Editor (safe to
+   re-run). Do not run the older `supabase/migrations` draft.
+2. Authentication → URL Configuration: Site URL `https://www.ticwirelesstx.com`, and add
+   `https://www.ticwirelesstx.com/auth` to Redirect URLs (customer sign-up confirmation links).
+3. Put the project's values in `.env` and in Netlify's environment variables:
+   `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PROJECT_ID` and the same three with a
+   `VITE_` prefix. `SUPABASE_SERVICE_ROLE_KEY` (the secret key) goes in Netlify only, never in a
+   committed file.
+4. Sign in to `/admin` and restore the dashboard backup from Settings.
+
+Without Supabase settings the public site and Shopify shop keep working; only the dashboard,
+visitor statistics and customer accounts are unavailable.
+
+### Netlify environment variables
+
+| Variable | Needed for |
+| --- | --- |
+| `SHOPIFY_STOREFRONT_ACCESS_TOKEN`, `SHOPIFY_STORE_DOMAIN` | Shop, product pages, cart, checkout |
+| `SHOPIFY_ADMIN_ACCESS_TOKEN`, optional `SHOPIFY_LOCATION_ID` | Dashboard inventory sync with Shopify |
+| `ADMIN_SESSION_SECRET` (random, at least 32 characters), `ADMIN_LOGIN_EMAIL`, `ADMIN_LOGIN_PASSWORD` (`_2`…`_4` for more admins) | `/admin` login |
+| `SUPABASE_*` and `VITE_SUPABASE_*` (above), `SUPABASE_SERVICE_ROLE_KEY` | Dashboard data, visitor statistics, customer accounts |
+
 ## Shopify
 
 The current admin session authorizes every sync call. No separate browser API key is needed.

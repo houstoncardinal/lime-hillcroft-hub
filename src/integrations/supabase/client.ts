@@ -74,6 +74,16 @@ function createSupabaseClient() {
   });
 }
 
+/**
+ * True when Supabase settings are present. Customer sign-in code checks this first, so a missing
+ * or broken Supabase never stops the public site or the Shopify shop from working.
+ */
+export const supabaseConfigured = Boolean(
+  (import.meta.env['VITE_SUPABASE_URL'] || (typeof process !== 'undefined' && process.env['SUPABASE_URL'])) &&
+    (import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] ||
+      (typeof process !== 'undefined' && process.env['SUPABASE_PUBLISHABLE_KEY'])),
+);
+
 let _supabase: ReturnType<typeof createSupabaseClient> | undefined;
 
 // Import the supabase client like this:
