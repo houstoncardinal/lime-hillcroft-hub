@@ -27,7 +27,6 @@ import { IN_HOUSE, PORTALS } from "@/components/site/leasing-portals";
 import { serviceNav } from "@/components/site/nav";
 import { Logo } from "@/components/site/logo";
 import { ALTERNATES, type Lang, type Paths } from "@/components/site/seo";
-import { setChatHidden } from "@/components/site/tidio";
 import { cn } from "@/lib/utils";
 
 const T = {
@@ -111,7 +110,6 @@ export function MobileMenu({
   const intlActive = INTL_LANGS.find((l) => l.code === active);
 
   useEffect(() => {
-    setChatHidden(open);
     if (!open) setPanel("main");
   }, [open]);
   // Close when the route changes (e.g. browser back while the menu is open).

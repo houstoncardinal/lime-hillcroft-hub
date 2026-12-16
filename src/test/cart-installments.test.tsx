@@ -23,7 +23,6 @@ vi.mock("@/shop/cart", () => ({
   cartSubtotal: (items: { price: number; quantity: number }[]) =>
     items.reduce((n, l) => n + l.price * l.quantity, 0),
 }));
-vi.mock("@/components/site/tidio", () => ({ setChatHidden: vi.fn() }));
 vi.mock("@/components/intl/money", () => ({
   Money: ({ usd }: { usd: number }) => <span>{usd.toFixed(2)}</span>,
 }));

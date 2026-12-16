@@ -24,7 +24,6 @@ import { conversionFor, track } from "@/admin/tracker";
 import { THEME_INIT_SCRIPT } from "@/components/site/themes";
 import { findIntl } from "@/components/intl/languages";
 import { syncAnalytics } from "@/components/site/analytics";
-import { syncTidio } from "@/components/site/tidio";
 
 function NotFoundComponent() {
   const es = useRouterState({ select: (s) => /^\/es(\/|$)/.test(s.location.pathname) });
@@ -169,7 +168,6 @@ function RootComponent() {
     track("pageview", pathname);
   }, [pathname]);
   useEffect(() => {
-    syncTidio(pathname);
     syncAnalytics(pathname);
   }, [pathname]);
   useEffect(() => {
