@@ -65,6 +65,10 @@ function trailingSlashRedirect(request: Request): Response | undefined {
 // only apply to static files, so the header is set here. /admin and non-HTML responses (server
 // functions, errors, redirects) are never edge-cached.
 const EDGE_CACHE = "public, durable, s-maxage=300, stale-while-revalidate=86400";
+// Pages that show live Shopify data (products, prices, stock, which "Pay in 4 with Affirm" buttons
+// appear) are kept for seconds, not minutes, so changes made in Shopify show up almost at once.
+const SHOP_EDGE_CACHE = "public, durable, s-maxage=10, stale-while-revalidate=30";
+const SHOP_DATA_PATHS = /^\/(es\/?)?$|^\/(shop|es\/tienda|lease-to-own|es\/arrendamiento-equipos)(\/|$)/;
 
 function withEdgeCache(request: Request, response: Response): Response {
   if (request.method !== "GET" && request.method !== "HEAD") return response;
@@ -74,7 +78,10 @@ function withEdgeCache(request: Request, response: Response): Response {
   const { pathname } = new URL(request.url);
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return response;
   const headers = new Headers(response.headers);
-  headers.set("netlify-cdn-cache-control", EDGE_CACHE);
+  headers.set(
+    "netlify-cdn-cache-control",
+    SHOP_DATA_PATHS.test(pathname) ? SHOP_EDGE_CACHE : EDGE_CACHE,
+  );
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,

@@ -1,49 +1,23 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { parseDescription } from "@/shop/description";
+import { storefrontConfig, storefrontRequest } from "@/shop/shopify-config";
 import type { Catalog, ShopCategory, ShopProduct } from "@/shop/types";
 
-// Shopify Storefront API bridge for the public shop. Runs on the server: the Storefront token is
-// read from server environment variables and never reaches the browser.
-//
-// Env (set by the Shopify connection — see docs/shop.md):
-//   SHOPIFY_STORE_DOMAIN               xpufrj-ed.myshopify.com
-//   SHOPIFY_STOREFRONT_ACCESS_TOKEN    Storefront API access token
-//   SHOPIFY_API_VERSION                optional, defaults below
+// Shopify Storefront API bridge for the public shop. Runs on the server. Connection settings and
+// the tokenless fallback live in src/shop/shopify-config.ts (see docs/shop.md).
 
-const DEFAULT_API_VERSION = "2026-10";
-const CACHE_MS = 60_000;
+// Products are re-read from Shopify at most every 15 seconds per server instance, so edits in
+// Shopify (prices, stock, new or unpublished products) reach the site within seconds.
+const CACHE_MS = 15_000;
 
-function env(name: string) {
-  return (process.env[name] ?? "").trim();
-}
-
-function config() {
-  return {
-    domain: env("SHOPIFY_STORE_DOMAIN")
-      .replace(/^https?:\/\//, "")
-      .replace(/\/$/, ""),
-    token: env("SHOPIFY_STOREFRONT_ACCESS_TOKEN"),
-    version: env("SHOPIFY_API_VERSION") || DEFAULT_API_VERSION,
-  };
-}
-
-/** True when the shop talks to the real store; false → preview catalog and no online checkout. */
+/** The shop always talks to the real store (tokenless Storefront access needs no setup). */
 function isLive() {
-  const { domain, token } = config();
-  return Boolean(domain && token);
+  return Boolean(storefrontConfig().domain);
 }
 
 async function storefront<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
-  const { domain, token, version } = config();
-  const res = await fetch(`https://${domain}/api/${version}/graphql.json`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Shopify-Storefront-Access-Token": token,
-    },
-    body: JSON.stringify({ query, variables }),
-  });
+  const res = await storefrontRequest(JSON.stringify({ query, variables }));
   if (!res.ok) throw new Error(`Shopify responded ${res.status}`);
   const json = (await res.json()) as { data?: T; errors?: { message: string }[] };
   if (json.errors?.length) throw new Error(json.errors.map((e) => e.message).join("; "));
@@ -138,10 +112,19 @@ type ProductsQuery = {
 };
 
 let cache: { at: number; catalog: Catalog } | null = null;
+let inflight: Promise<Catalog> | null = null;
 
-async function loadCatalog(): Promise<Catalog> {
-  if (!isLive()) return { source: "preview", products: [] };
-  if (cache && Date.now() - cache.at < CACHE_MS) return cache.catalog;
+/** Shares one Shopify request between everyone asking at the same moment. */
+function loadCatalog(): Promise<Catalog> {
+  if (!isLive()) return Promise.resolve({ source: "preview", products: [] });
+  if (cache && Date.now() - cache.at < CACHE_MS) return Promise.resolve(cache.catalog);
+  inflight ??= fetchCatalog().finally(() => {
+    inflight = null;
+  });
+  return inflight;
+}
+
+async function fetchCatalog(): Promise<Catalog> {
   // Page through the whole catalog (phones, tablets and accessories).
   const nodes: ProductsQuery["products"]["nodes"] = [];
   let after: string | null = null;
@@ -216,6 +199,22 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async (): Pr
   }
 });
 
+/**
+ * Handles of every product the store sells right now. Pages that link to products from a fixed
+ * list (the lease-to-own "Pay in 4 with Affirm" buttons) check against it, so they never link to
+ * a product page that doesn't exist. Empty when Shopify can't be reached.
+ */
+export const getShopHandles = createServerFn({ method: "GET" }).handler(
+  async (): Promise<string[]> => {
+    try {
+      return (await loadCatalog()).products.map((p) => p.handle);
+    } catch (e) {
+      console.error("Shopify handles failed:", e);
+      return [];
+    }
+  },
+);
+
 // ---------- connection check ----------
 //
 // Shown on /admin/shopify. When the website can't reach Shopify it quietly serves the preview
@@ -234,14 +233,8 @@ export type StorefrontStatus = {
 
 export const storefrontStatus = createServerFn({ method: "GET" }).handler(
   async (): Promise<StorefrontStatus> => {
-    const { domain, token } = config();
+    const { domain, token } = storefrontConfig();
     const base = { domain, tokenSet: Boolean(token), shopName: null, products: 0, devices: 0 };
-    if (!domain || !token)
-      return {
-        ...base,
-        connected: false,
-        error: `Missing on the server: ${[!domain && "SHOPIFY_STORE_DOMAIN", !token && "SHOPIFY_STOREFRONT_ACCESS_TOKEN"].filter(Boolean).join(" and ")}`,
-      };
     try {
       const { shop } = await storefront<{ shop: { name: string } }>(`{ shop { name } }`);
       cache = null; // count what the website sees right now

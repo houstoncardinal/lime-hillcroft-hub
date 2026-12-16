@@ -1,15 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { absoluteUrl } from "@/components/site/seo";
+import { storefrontRequest } from "@/shop/shopify-config";
 
 export const Route = createFileRoute("/api/public/sitemap")({
   server: { handlers: { GET: async () => {
-    const domain = process.env["SHOPIFY_STORE_DOMAIN"]?.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    const token = process.env["SHOPIFY_STOREFRONT_ACCESS_TOKEN"];
-    if (!domain || !token) return new Response("Catalog unavailable", { status: 503 });
     const products: { handle: string }[] = [];
     let after: string | null = null;
     do {
-      const response = await fetch(`https://${domain}/api/2026-10/graphql.json`, { method: "POST", headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": token }, body: JSON.stringify({ query: "query($after:String){products(first:250,after:$after){nodes{handle}pageInfo{hasNextPage endCursor}}}", variables: { after } }) });
+      const response = await storefrontRequest(JSON.stringify({ query: "query($after:String){products(first:250,after:$after){nodes{handle}pageInfo{hasNextPage endCursor}}}", variables: { after } }));
       if (!response.ok) return new Response("Catalog unavailable", { status: 503 });
       const result = await response.json() as { data?: { products: { nodes: { handle: string }[]; pageInfo: { hasNextPage: boolean; endCursor: string | null } } } };
       if (!result.data) return new Response("Catalog unavailable", { status: 503 });

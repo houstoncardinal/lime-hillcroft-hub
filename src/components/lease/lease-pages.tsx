@@ -28,6 +28,7 @@ import {
   PHONE_ONLY_PORTALS,
   type Frequency,
   type LeaseDevice,
+  type LeaseOption,
 } from "@/components/lease/catalog";
 import { LEASE_COPY } from "@/components/lease/copy";
 import { shopifyHandle } from "@/components/lease/shopify-links";
@@ -203,7 +204,16 @@ export function LeaseHubPage({ lang }: { lang: Lang }) {
 }
 
 /** /lease-to-own/<id>: every option with its prices, and all leasing applications. */
-export function LeaseDevicePage({ device, lang }: { device: LeaseDevice; lang: Lang }) {
+export function LeaseDevicePage({
+  device,
+  lang,
+  shopHandles,
+}: {
+  device: LeaseDevice;
+  lang: Lang;
+  /** Products the Shopify store sells right now; Affirm buttons only link to these. */
+  shopHandles: readonly string[];
+}) {
   const t = LEASE_COPY[lang];
   const [index, setIndex] = useState(() => device.options.indexOf(leaseFrom(device).option));
   const [frequency, setFrequency] = useState<Frequency>("weekly");
@@ -214,8 +224,12 @@ export function LeaseDevicePage({ device, lang }: { device: LeaseDevice; lang: L
   const credit = shown?.credit;
   const phoneOnly = phoneLeasingOnly(device, option);
   const portals = PORTALS.filter((p) => phoneOnly || !PHONE_ONLY_PORTALS.includes(p.id));
-  const shopHandle = shopifyHandle(device, option);
-  const onlineOptions = device.options.filter((x) => shopifyHandle(device, x));
+  const inStore = (x: LeaseOption) => {
+    const handle = shopifyHandle(device, x);
+    return handle && shopHandles.includes(handle) ? handle : undefined;
+  };
+  const shopHandle = inStore(option);
+  const onlineOptions = device.options.filter((x) => inStore(x));
   const from = leaseFrom(device);
   const category = LEASE_CATEGORIES.find((c) => c.id === device.category)!;
   const related = LEASE_DEVICES.filter(
