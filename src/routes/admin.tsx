@@ -25,7 +25,6 @@ import { ThemeSwitcher } from "@/components/site/theme-switcher";
 import { ADMIN_THEME_KEY, DEFAULT_THEME, applyTheme, storedTheme } from "@/components/site/themes";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/admin")({
@@ -88,7 +87,6 @@ function AdminLayout() {
     await queryClient.cancelQueries();
     queryClient.clear();
     await logout().catch(() => undefined);
-    await supabase.auth.signOut();
     resetAdminData();
     setSignedIn(false);
   };

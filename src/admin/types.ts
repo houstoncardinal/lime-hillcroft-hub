@@ -1,5 +1,5 @@
-// Data model for the /admin dashboard. Mirrors supabase/migrations/20261009000000_admin.sql
-// so the local store can be swapped for a database without touching the screens.
+// Data model for the /admin dashboard. Saved as one document in Netlify Blobs
+// (src/admin/data.functions.ts).
 
 export const CATEGORIES = [
   "Phones",

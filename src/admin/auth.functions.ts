@@ -28,14 +28,11 @@ export const adminLogin = createServerFn({ method: "POST" })
     const accounts = adminAccounts();
     // Failed logins compare against every account, so timing doesn't reveal which emails exist.
     const match = accounts.find((a) => same(data.email, a.email) && same(data.password.trim(), a.password));
-    const { cloudAdminLogin } = await import("@/admin/cloud-access.server");
-    const cloud = match ? null : await cloudAdminLogin(data.email, data.password);
-    if (!match && !cloud) return { ok: false as const };
+    if (!match) return { ok: false as const };
     const { adminSession } = await import("@/admin/session.server");
     const session = await adminSession();
     await session.clear();
-    if (match) await session.update({ email: match.email });
-    else if (cloud) await session.update(cloud);
+    await session.update({ email: match.email });
     return { ok: true as const };
   });
 

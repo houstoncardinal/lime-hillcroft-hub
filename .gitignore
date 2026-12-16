@@ -34,5 +34,8 @@ dist-ssr
 # Netlify build output
 .netlify
 
+# Local dashboard data for `npm run dev` (src/admin/blob-store.server.ts)
+.data
+
 # Original camera files (HEIC/HEVC). Web versions live in public/media and src/assets/photos.
 media-originals/

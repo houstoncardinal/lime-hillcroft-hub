@@ -16,8 +16,8 @@ import type {
 } from "@/admin/types";
 
 // Local-mode data store: everything lives in this browser's localStorage. Screens only use
-// the hook and actions below, so this module is the one place to swap for a database
-// (see supabase/migrations and docs/admin.md).
+// the hook and actions below, so this module is the one place to swap for other storage
+// (see docs/admin.md).
 
 const KEY = "tic-admin-v1";
 

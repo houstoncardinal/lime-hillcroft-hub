@@ -9,11 +9,11 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Dashboard state is persisted through cookie-authorized server functions with revision-checked Cloud writes; browser roles cannot access private tables, preventing cross-device lost updates.
-- Cloud dashboard admins are granted through protected user_roles rows; every dashboard request revalidates their identity and role with a user-scoped client, while existing secret-backed admin accounts retain access.
+- Dashboard state is persisted in Netlify Blobs through cookie-authorized server functions with revision-checked compare-and-swap writes; the browser never reads storage directly, preventing cross-device lost updates.
+- Dashboard admins are the ADMIN_LOGIN_EMAIL/PASSWORD (_2…_4) environment accounts; every dashboard request rechecks the session email against them.
 - Shopify cart mutations are serialized and confirmed before local state changes; checkout is disabled after failed reconciliation.
 - Public telemetry is validated server-side and dashboard reads are admin-only; sample visits are never mixed with live totals.
-- Public telemetry must claim an atomic fixed-size Cloud quota before storing events, failing closed when the quota is exhausted or unavailable to bound automated write abuse.
+- Public telemetry is stored in per-day Netlify Blobs documents with a fixed daily cap checked in the same compare-and-swap write, failing closed when the cap is reached or storage is unavailable to bound automated write abuse.
 - Shopify inventory rows link by variant ID, with unique unlinked SKU matching only; import preserves dirty variant fields, and confirmed push readbacks advance baselines without marking newer edits synced.
 - Shopify stock writes use the pinned API version’s changeFromQuantity comparison; price/SKU/barcode updates use best-effort preflight checks and post-write readback, not a claimed atomic price lock.
 - Shopify inventory auto-refreshes while the inventory or sync screen is open; all outbound pushes require an explicit live-store confirmation and run in bounded sequential chunks.

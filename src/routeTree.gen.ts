@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LangRouteImport } from './routes/$lang'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FinancingRouteImport } from './routes/financing'
 import { Route as InHouseFinancingRouteImport } from './routes/in-house-financing'
 import { Route as InHouseLeasingRouteImport } from './routes/in-house-leasing'
@@ -84,11 +83,6 @@ const LangRoute = LangRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FinancingRoute = FinancingRouteImport.update({
@@ -384,7 +378,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$lang': typeof LangRoute
   '/admin': typeof AdminRouteWithChildren
-  '/auth': typeof AuthRoute
   '/financing': typeof FinancingRoute
   '/in-house-financing': typeof InHouseFinancingRoute
   '/in-house-leasing': typeof InHouseLeasingRoute
@@ -446,7 +439,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$lang': typeof LangRoute
-  '/auth': typeof AuthRoute
   '/financing': typeof FinancingRoute
   '/in-house-financing': typeof InHouseFinancingRoute
   '/in-house-leasing': typeof InHouseLeasingRoute
@@ -510,7 +502,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$lang': typeof LangRoute
   '/admin': typeof AdminRouteWithChildren
-  '/auth': typeof AuthRoute
   '/financing': typeof FinancingRoute
   '/in-house-financing': typeof InHouseFinancingRoute
   '/in-house-leasing': typeof InHouseLeasingRoute
@@ -575,7 +566,6 @@ export interface FileRouteTypes {
     | '/'
     | '/$lang'
     | '/admin'
-    | '/auth'
     | '/financing'
     | '/in-house-financing'
     | '/in-house-leasing'
@@ -637,7 +627,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$lang'
-    | '/auth'
     | '/financing'
     | '/in-house-financing'
     | '/in-house-leasing'
@@ -700,7 +689,6 @@ export interface FileRouteTypes {
     | '/'
     | '/$lang'
     | '/admin'
-    | '/auth'
     | '/financing'
     | '/in-house-financing'
     | '/in-house-leasing'
@@ -764,7 +752,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LangRoute: typeof LangRoute
   AdminRoute: typeof AdminRouteWithChildren
-  AuthRoute: typeof AuthRoute
   FinancingRoute: typeof FinancingRoute
   InHouseFinancingRoute: typeof InHouseFinancingRoute
   InHouseLeasingRoute: typeof InHouseLeasingRoute
@@ -836,13 +823,6 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/financing': {
@@ -1277,7 +1257,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LangRoute: LangRoute,
   AdminRoute: AdminRouteWithChildren,
-  AuthRoute: AuthRoute,
   FinancingRoute: FinancingRoute,
   InHouseFinancingRoute: InHouseFinancingRoute,
   InHouseLeasingRoute: InHouseLeasingRoute,

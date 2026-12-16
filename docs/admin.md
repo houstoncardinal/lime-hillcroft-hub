@@ -63,38 +63,30 @@ Inventory → **Scan** (or Overview → **Scan item**, or `/admin/inventory?scan
 
 Payroll shows **gross pay only**. Taxes, withholdings and filings stay with your payroll provider.
 
-## Shared Cloud storage
+## Shared storage (Netlify Blobs)
+
+Dashboard data and website statistics are stored in **Netlify Blobs**, the key/value storage
+built into every Netlify site: no database, account or keys to set up
+(`src/admin/blob-store.server.ts`). In `npm run dev` the same data is kept in `.data/` (not
+committed), separate from the live site.
 
 The dashboard retains the configured email/password admin login in a 12-hour HTTP-only cookie.
-All shared data reads and writes validate that session server-side. The private `store_state`
-table grants access only to the server role; browser roles have no read or write privileges.
-Each save checks the previous revision. Conflicting edits are rejected and reloaded, rather
-than silently replacing changes made on another device. Failed saves show an error.
+All shared data reads and writes validate that session server-side; the browser never reads the
+storage directly. The dashboard is one document with a revision number: each save names the
+revision it edited and is written with a compare-and-swap, so conflicting edits are rejected and
+reloaded rather than silently replacing changes made on another device. Failed saves show an
+error.
 
-New dashboards start empty, never with sample inventory, payroll or traffic. Old browser-local
-records are not automatically uploaded: export the old backup or use the previous-record import
-control in Settings. Review sample data before importing. Public events are stored separately in
-`site_events`; the dashboard reads the most recent 90 days without mixing local/sample visits.
+New dashboards start empty, never with sample inventory, payroll or traffic. To bring over data
+from an earlier dashboard, export its backup and use the import control in Settings. Review sample
+data before importing. Website visits are stored one document per day, capped at 5,000 events a
+day so automated traffic can't grow storage without bound; the dashboard reads the most recent
+90 days without mixing local/sample visits.
 
-The earlier SQL file in `supabase/migrations` describes an unused alternative Auth-backed schema;
-it is not the active storage model. The applied schema is managed under `drizzle/migrations`.
 Camera configurations are shared; browser-specific camera device IDs still only work on the device
 that supplied them. Use view-only camera addresses, never embedded private passwords.
 
-### Setting up a new Supabase project
-
-1. Create the project, then run `supabase/new-project-setup.sql` once in its SQL Editor (safe to
-   re-run). Do not run the older `supabase/migrations` draft.
-2. Authentication → URL Configuration: Site URL `https://www.ticwirelesstx.com`, and add
-   `https://www.ticwirelesstx.com/auth` to Redirect URLs (customer sign-up confirmation links).
-3. Put the project's values in `.env` and in Netlify's environment variables:
-   `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PROJECT_ID` and the same three with a
-   `VITE_` prefix. `SUPABASE_SERVICE_ROLE_KEY` (the secret key) goes in Netlify only, never in a
-   committed file.
-4. Sign in to `/admin` and restore the dashboard backup from Settings.
-
-Without Supabase settings the public site and Shopify shop keep working; only the dashboard,
-visitor statistics and customer accounts are unavailable.
+To see or delete stored data: Netlify → your site → Blobs (store `tic-admin`).
 
 ### Netlify environment variables
 
@@ -103,7 +95,8 @@ visitor statistics and customer accounts are unavailable.
 | `SHOPIFY_STOREFRONT_ACCESS_TOKEN`, `SHOPIFY_STORE_DOMAIN` | Shop, product pages, cart, checkout |
 | `SHOPIFY_ADMIN_ACCESS_TOKEN`, optional `SHOPIFY_LOCATION_ID` | Dashboard inventory sync with Shopify |
 | `ADMIN_SESSION_SECRET` (random, at least 32 characters), `ADMIN_LOGIN_EMAIL`, `ADMIN_LOGIN_PASSWORD` (`_2`…`_4` for more admins) | `/admin` login |
-| `SUPABASE_*` and `VITE_SUPABASE_*` (above), `SUPABASE_SERVICE_ROLE_KEY` | Dashboard data, visitor statistics, customer accounts |
+
+For `npm run dev`, put the same variables in `.env.local` (not committed).
 
 ## Shopify
 

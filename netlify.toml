@@ -8,12 +8,10 @@
 [build.environment]
   NODE_VERSION = "22"
   # Netlify's secrets scan fails the deploy when a value marked secret appears in the repo or build.
-  # These are public by design: the Supabase project id, URL and publishable key are in the committed
-  # .env (managed by Lovable) and VITE_ ones are built into the browser code; the Shopify store
-  # domain is in every checkout link. Real secrets (SHOPIFY_STOREFRONT_ACCESS_TOKEN,
-  # SHOPIFY_ADMIN_ACCESS_TOKEN, SUPABASE_SERVICE_ROLE_KEY, ADMIN_*) are still scanned: never add
-  # them here.
-  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_PROJECT_ID,VITE_SUPABASE_PROJECT_ID,SUPABASE_URL,VITE_SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,VITE_SUPABASE_PUBLISHABLE_KEY,SHOPIFY_STORE_DOMAIN"
+  # The Shopify store domain is public (it is in every checkout link and in the code as the default).
+  # Real secrets (SHOPIFY_STOREFRONT_ACCESS_TOKEN, SHOPIFY_ADMIN_ACCESS_TOKEN, ADMIN_*) are still
+  # scanned: never add them here.
+  SECRETS_SCAN_OMIT_KEYS = "SHOPIFY_STORE_DOMAIN"
 
 # One hop from the bare http domain to the canonical https://www host (otherwise http → https → www).
 [[redirects]]
