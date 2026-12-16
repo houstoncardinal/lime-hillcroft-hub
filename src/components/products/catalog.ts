@@ -108,7 +108,7 @@ function storageSpec(s: Model["storage"]): V | undefined {
   }
   if (s.length === 1) return s[0] ?? "";
   const head = s.slice(0, -1).join(", ");
-  const last = s.at(-1) ?? "";
+  const last = s[s.length - 1] ?? "";
   return bi(`${head} or ${last}`, `${head} o ${last}`);
 }
 

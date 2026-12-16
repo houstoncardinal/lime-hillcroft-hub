@@ -78,7 +78,7 @@ function Crumbs({ lang, name }: { lang: Lang; name?: string }) {
 function Steps({ lang, partners }: { lang: Lang; partners?: string[] }) {
   const t = LEASE_COPY[lang];
   const or = lang === "en" ? "or" : "o";
-  const list = partners && `${partners.slice(0, -1).join(", ")} ${or} ${partners.at(-1)}.`;
+  const list = partners && `${partners.slice(0, -1).join(", ")} ${or} ${partners[partners.length - 1]}.`;
   return (
     <section aria-labelledby="lease-steps" className="mx-auto max-w-7xl px-5 py-8 md:py-12">
       <h2 id="lease-steps" className="text-3xl font-semibold md:text-4xl">

@@ -16,4 +16,4 @@ export const CARRIER_COUNT = PREPAID_CARRIERS.length;
 
 /** "A, B and C" / "A, B y C". */
 export const carrierList = (lang: "en" | "es" = "en") =>
-  `${PREPAID_CARRIERS.slice(0, -1).join(", ")} ${lang === "es" ? "y" : "and"} ${PREPAID_CARRIERS.at(-1)}`;
+  `${PREPAID_CARRIERS.slice(0, -1).join(", ")} ${lang === "es" ? "y" : "and"} ${PREPAID_CARRIERS[PREPAID_CARRIERS.length - 1]}`;

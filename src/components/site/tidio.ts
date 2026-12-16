@@ -18,10 +18,11 @@ export function syncTidio(pathname: string) {
     return;
   }
   if (!scheduled) {
-    // The widget is ~380 KB of script, so it waits until the visitor interacts with the page
-    // (or a few seconds pass). That keeps it out of the first paint and the PageSpeed score.
+    // The widget is ~380 KB of script, so it waits a few seconds (or for a key press). It no
+    // longer starts on the first scroll or touch: on phones that made the first scroll stutter
+    // while the widget downloaded and started.
     scheduled = true;
-    const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+    const events = ["keydown"] as const;
     const load = () => {
       events.forEach((e) => window.removeEventListener(e, load));
       clearTimeout(timer);

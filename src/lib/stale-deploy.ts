@@ -28,12 +28,59 @@ export function reloadForNewDeploy(): boolean {
 }
 
 let installed = false;
+let checking = false;
 
-/** Vite fires `vite:preloadError` when a script or stylesheet of the page's build is missing. */
+/**
+ * Asks whether this page's own stylesheet still exists. Netlify serves only the newest deploy's
+ * files, so a 404 means the page is from an older deploy: reload it to get the current one.
+ */
+export async function checkForNewDeploy() {
+  if (checking || typeof document === "undefined") return;
+  const css = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"][href^="/assets/"]');
+  if (!css) return;
+  checking = true;
+  try {
+    const res = await fetch(css.href, { method: "HEAD", cache: "no-store" });
+    if (res.status === 404) reloadForNewDeploy();
+  } catch {
+    // Offline or blocked: keep the page as it is.
+  } finally {
+    checking = false;
+  }
+}
+
+/** A page hidden this long (or restored from the phone's memory) checks for a newer deploy. */
+const AWAY_MS = 60_000;
+
 export function installStaleDeployRecovery() {
   if (installed || typeof window === "undefined") return;
   installed = true;
+  // Vite fires `vite:preloadError` when a script or stylesheet of the page's build is missing.
   window.addEventListener("vite:preloadError", (event) => {
     if (reloadForNewDeploy()) event.preventDefault();
   });
+  // Phones keep tabs in memory for days and restore them without asking the server, so a page
+  // from an older deploy can come back with missing images and broken links. Check on return.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) void checkForNewDeploy();
+  });
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > AWAY_MS) void checkForNewDeploy();
+  });
+  // A build image that fails to load (its file is gone after a deploy) triggers the same check.
+  window.addEventListener(
+    "error",
+    (event) => {
+      const el = event.target;
+      if (
+        el instanceof HTMLImageElement &&
+        new URL(el.currentSrc || el.src, location.href).pathname.startsWith("/assets/")
+      ) {
+        void checkForNewDeploy();
+      }
+    },
+    true,
+  );
 }
